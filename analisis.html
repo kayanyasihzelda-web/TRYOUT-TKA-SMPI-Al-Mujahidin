@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Rapor Analisis di Rumah & Rekap Guru - SMPI AL MUJAHIDIN PAMULANG</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="cbt-header no-print">
+        <div class="brand-area">
+            <div class="brand-logo">📊</div>
+            <div class="brand-title">
+                <h1>Portal Rapor & Analisis TKA SD 2026 — SMPI AL MUJAHIDIN PAMULANG</h1>
+                <p>SMPI AL MUJAHIDIN PAMULANG • Buka rapor analisis pribadi di rumah atau rekap kelas (khusus Guru)</p>
+            </div>
+        </div>
+        <div class="user-info-bar">
+            <a href="index.html" class="btn-link-header">⬅ Kembali ke Ruang Ujian</a>
+        </div>
+    </header>
+
+    <div class="page-container">
+        <!-- TAB NAVIGASI -->
+        <div class="tab-bar no-print">
+            <button id="tabBtnSiswa" class="tab-btn active" onclick="pindahTab('siswa')">🏠 Cek Rapor di Rumah (Siswa / Orang Tua)</button>
+            <button id="tabBtnGuru" class="tab-btn" onclick="pindahTab('guru')">🔒 Rekap Nilai Kelas (Khusus Guru)</button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: CEK RAPOR PRIBADI DI RUMAH (AMAN, TIDAK BISA INTIP TEMAN) -->
+        <!-- =============================================================== -->
+        <div id="tabSiswa" class="no-print">
+            <div class="card-panel">
+                <h2 style="color:#1e3a8a; font-size:19px; margin-bottom:4px;">🏠 Cek Rapor Analisis Hasil Belajarku</h2>
+                <p style="font-size:13px; color:#475569; line-height:1.5;">
+                    Masukkan <b>Kode Rapor</b> (contoh: <code>TKA-7K4M</code>), <b>NISN / No. Absen</b>, atau <b>Nama Lengkap</b> sesuai yang kamu tulis saat ujian di sekolah. Kamu hanya dapat melihat rapor milikmu sendiri.
+                </p>
+                <div class="search-home-box">
+                    <input type="text" id="inputCariRapor" placeholder="Ketik Kode Rapor / NISN / Nama Lengkap..." onkeydown="if(event.key==='Enter') cariRaporSiswa()">
+                    <button class="btn-nav btn-next" style="padding:12px 22px; font-size:14px;" onclick="cariRaporSiswa()">🔍 Buka Rapor Analisisku</button>
+                </div>
+                <div id="statusCariSiswa" style="font-size:13px; margin-top:10px; color:#475569;"></div>
+                <div id="hasilCariList" style="overflow-x:auto; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: REKAP SELURUH KELAS (TERKUNCI PIN GURU / PROKTOR)         -->
+        <!-- =============================================================== -->
+        <div id="tabGuru" class="hidden no-print">
+            <!-- Form PIN Guru -->
+            <div id="guruPinCard" class="card-panel" style="max-width:460px; margin:20px auto; text-align:center;">
+                <div style="font-size:38px; margin-bottom:6px;">🔐</div>
+                <h2 style="color:#1e3a8a; font-size:19px; margin-bottom:6px;">Area Khusus Guru / Proktor</h2>
+                <p style="font-size:13px; color:#475569; margin-bottom:14px;">
+                    Rekap nilai seluruh siswa kelas dikunci agar siswa tidak saling mengintip nilai teman. Masukkan <b>PIN Guru</b> untuk membuka.
+                </p>
+                <input type="password" id="inputPinGuru" class="form-control" placeholder="PIN GURU" style="text-align:center; font-size:18px; letter-spacing:4px; margin-bottom:12px;" onkeydown="if(event.key==='Enter') bukaRekapGuru()">
+                <button class="btn-nav btn-next" style="width:100%; justify-content:center; padding:12px;" onclick="bukaRekapGuru()">🔓 Buka Rekap Nilai Kelas</button>
+                <p id="pinGuruErr" style="color:#dc2626; font-size:12px; font-weight:700; margin-top:8px;"></p>
+            </div>
+
+            <!-- Panel Rekap Guru (Muncul setelah PIN benar) -->
+            <div id="guruPanelCard" class="card-panel hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <h2 style="color:#0f766e; font-size:18px;">👨‍🏫 Rekap Nilai & Analisis Seluruh Peserta</h2>
+                        <p style="font-size:13px; color:#64748b;">Gabungan data online Google Sheets & perangkat ini.</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-nav btn-next" onclick="muatDataGuru()">🔄 Muat Ulang</button>
+                        <button class="btn-nav btn-selesai" onclick="exportCSV()">📥 Unduh Excel (CSV)</button>
+                        <button class="btn-nav btn-prev" onclick="kunciKembaliGuru()">🔒 Kunci Panel</button>
+                    </div>
+                </div>
+                <div id="guruStatus" style="font-size:13px; margin-top:10px; color:#475569;"></div>
+                <div id="tabelGuruContainer" style="overflow-x:auto; margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- AREA DETAIL RAPOR ANALISIS LENGKAP RAMAH ANAK SD (BISA CETAK)   -->
+        <!-- =============================================================== -->
+        <div id="detailRaporArea" class="card-panel hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;" class="no-print">
+                <h2 style="color:#1e3a8a;">🌟 Rapor Analisis Hasil Belajarku</h2>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-nav btn-selesai" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+                    <button class="btn-nav btn-prev" onclick="document.getElementById('detailRaporArea').classList.add('hidden')">✖ Tutup</button>
+                </div>
+            </div>
+            <div id="isiDetailRapor"></div>
+        </div>
+    </div>
+
+    <!-- Muat Config + Bank Soal agar Pembahasan 30 Soal bisa direkonstruksi di rumah -->
+    <script src="js/config.js"></script>
+    <script src="js/soal-bindo.js"></script>
+    <script src="js/soal-matematika.js"></script>
+    <script>
+        let hasilSiswaList = [];
+        let rekapGuruList = [];
+        let pinGuruAktif = "";
+
+        function pindahTab(tab) {
+            document.getElementById("tabBtnSiswa").classList.toggle("active", tab === "siswa");
+            document.getElementById("tabBtnGuru").classList.toggle("active", tab === "guru");
+            document.getElementById("tabSiswa").classList.toggle("hidden", tab !== "siswa");
+            document.getElementById("tabGuru").classList.toggle("hidden", tab !== "guru");
+            document.getElementById("detailRaporArea").classList.add("hidden");
+        }
+
+        // Helper: Rekonstruksi Rapor Lengkap & Pembahasan 30 Soal dari data Google Sheets (jawabanJson)
+        function bangunRaporDariCloud(rec) {
+            const sumberBank = rec.mapel === "Matematika" ? SOAL_MATEMATIKA : SOAL_BINDO;
+            const mapSoal = {};
+            sumberBank.forEach(s => { mapSoal[s.id] = s; });
+
+            let parsed = null;
+            try { parsed = JSON.parse(rec.jawabanJson || "{}"); } catch (e) {}
+
+            let listSoal = [];
+            let ansMap = {};
+            if (parsed && Array.isArray(parsed.soalIds) && parsed.soalIds.length > 0) {
+                listSoal = parsed.soalIds.map(id => mapSoal[id]).filter(Boolean);
+                ansMap = parsed.answersById || {};
+            }
+
+            let benarTotal = 0;
+            const statKat = {};
+            const detailSoal = [];
+            const huruf = ["A", "B", "C", "D"];
+
+            listSoal.forEach((soal, idx) => {
+                const ans = ansMap[soal.id];
+                let isCorrect = false;
+                if (soal.tipe === "PG") isCorrect = (ans === soal.kunci);
+                else if (soal.tipe === "MCMA") isCorrect = Array.isArray(ans) && JSON.stringify([...ans].sort()) === JSON.stringify([...soal.kunci].sort());
+                else if (soal.tipe === "KATEGORI" && ans && typeof ans === "object") {
+                    isCorrect = soal.kunci.every((kVal, rIdx) => ans[rIdx] === kVal);
+                }
+
+                if (!statKat[soal.kategori]) statKat[soal.kategori] = { benar: 0, total: 0 };
+                statKat[soal.kategori].total++;
+                if (isCorrect) { benarTotal++; statKat[soal.kategori].benar++; }
+
+                let jwbTxt = "Belum dijawab";
+                if (ans !== undefined && ans !== null) {
+                    if (soal.tipe === "PG") jwbTxt = `${huruf[ans]}. ${soal.opsi[ans]}`;
+                    else if (soal.tipe === "MCMA") jwbTxt = Array.isArray(ans) ? ans.map(i => soal.opsi[i]).join(" | ") : "-";
+                    else if (soal.tipe === "KATEGORI") jwbTxt = soal.pernyataan.map((_, r) => ans[r] === undefined ? "-" : soal.labelKolom[ans[r]]).join(", ");
+                }
+                let kunciTxt = "-";
+                if (soal.tipe === "PG") kunciTxt = `${huruf[soal.kunci]}. ${soal.opsi[soal.kunci]}`;
+                else if (soal.tipe === "MCMA") kunciTxt = soal.kunci.map(i => soal.opsi[i]).join(" | ");
+                else if (soal.tipe === "KATEGORI") kunciTxt = soal.kunci.map(v => soal.labelKolom[v]).join(", ");
+
+                detailSoal.push({
+                    no: idx + 1, kategori: soal.kategori, pertanyaan: soal.pertanyaan,
+                    benar: isCorrect, jawabanSiswa: jwbTxt, kunciBenar: kunciTxt, pembahasanSD: soal.pembahasanSD
+                });
+            });
+
+            const skorAkhir = Number(rec.skor || 0);
+            let bintang = "⭐⭐⭐", gelar = "Bagus! Terus Berlatih Ya!", pesanUtama = `Usahamu sudah baik, ${rec.nama}! Yuk pelajari pembahasan mudah di bawah ini.`;
+            if (skorAkhir >= 90) { bintang = "⭐⭐⭐⭐⭐"; gelar = "Juara Bintang Lima!"; pesanUtama = `Wah, luar biasa ${rec.nama}! Kamu sudah menguasai hampir semua materi ${rec.mapel}. Pertahankan semangat belajarmu ya!`; }
+            else if (skorAkhir >= 75) { bintang = "⭐⭐⭐⭐"; gelar = "Keren! Kamu Sudah Sangat Pintar!"; pesanUtama = `Bagus sekali, ${rec.nama}! Sedikit latihan lagi di soal yang masih keliru, nilaimu pasti bisa 100!`; }
+            else if (skorAkhir < 60) { bintang = "⭐⭐"; gelar = "Tetap Semangat Belajar!"; pesanUtama = `Jangan sedih ya, ${rec.nama}! Salah saat latihan itu hal biasa supaya kita jadi tahu. Yuk baca pembahasan mudah di bawah ini bersama Ayah, Ibu, atau Guru!`; }
+
+            const ringkasKat = [];
+            const kuat = [], latih = [];
+            Object.keys(statKat).forEach(k => {
+                const persen = Math.round((statKat[k].benar / statKat[k].total) * 100);
+                ringkasKat.push({ nama: k, benar: statKat[k].benar, total: statKat[k].total, persen });
+                if (persen >= 75) kuat.push(k); else latih.push(k);
+            });
+
+            let saranSD = rec.saranSD || "";
+            if (ringkasKat.length > 0) {
+                saranSD = "";
+                if (kuat.length > 0) saranSD += `🌟 <b>Bagian yang Sudah Kamu Jago:</b> Kamu sudah pintar sekali di materi <b>${kuat.join(", ")}</b>.<br>`;
+                if (latih.length > 0) saranSD += `🚀 <b>Bagian yang Yuk Kita Latih Lagi:</b> Coba baca pelan-pelan pembahasan soal di materi <b>${latih.join(", ")}</b> ya. Kalau sudah paham caranya, pasti terasa mudah!`;
+                else saranSD += `🏆 <b>Semua materi sudah kamu kuasai dengan hebat!</b> Kamu siap menghadapi TKA yang sebenarnya!`;
+            }
+
+            return {
+                kodeRapor: rec.kodeRapor || "-",
+                waktuSelesai: rec.waktu || "-",
+                nama: rec.nama, nisn: rec.nisn, kelas: rec.kelas, mapel: rec.mapel,
+                skor: skorAkhir,
+                benar: listSoal.length > 0 ? benarTotal : rec.benar,
+                totalSoal: listSoal.length > 0 ? listSoal.length : "",
+                bintang, gelar, pesanUtama, saranSD,
+                kategori: ringkasKat,
+                detailSoal
+            };
+        }
+
+        // TAB 1: PENCARIAN RAPOR SISWA DI RUMAH
+        async function cariRaporSiswa() {
+            const q = document.getElementById("inputCariRapor").value.trim();
+            const st = document.getElementById("statusCariSiswa");
+            const box = document.getElementById("hasilCariList");
+            document.getElementById("detailRaporArea").classList.add("hidden");
+
+            if (q.length < 2) {
+                st.innerHTML = "<span style='color:#dc2626'>Mohon ketik Kode Rapor, NISN/Absen, atau Nama Lengkapmu terlebih dahulu ya!</span>";
+                return;
+            }
+
+            st.innerText = "⏳ Sedang mencari rapor analisismu...";
+            box.innerHTML = "";
+            hasilSiswaList = [];
+            const seenCodes = new Set();
+
+            // 1. Cari di Google Sheets (Online untuk diakses dari rumah!)
+            if (CONFIG_UJIAN.gasWebAppUrl && CONFIG_UJIAN.gasWebAppUrl.startsWith("http")) {
+                try {
+                    const url = `${CONFIG_UJIAN.gasWebAppUrl}?mode=siswa&q=${encodeURIComponent(q)}`;
+                    const res = await fetch(url);
+                    const json = await res.json();
+                    if (json.status === "ok" && Array.isArray(json.data)) {
+                        json.data.forEach(r => {
+                            const obj = bangunRaporDariCloud(r);
+                            seenCodes.add(obj.kodeRapor);
+                            hasilSiswaList.push(obj);
+                        });
+                    }
+                } catch (e) {
+                    console.log("Cloud search fallback:", e);
+                }
+            }
+
+            // 2. Cari juga di memori perangkat ini (jika belum pakai Google Sheets / tes lokal)
+            const lokal = JSON.parse(localStorage.getItem("tka_riwayat_nilai_v2") || "[]");
+            const qLow = q.toLowerCase();
+            lokal.forEach(item => {
+                const k = String(item.kodeRapor || item.idHasil || "").toLowerCase();
+                const n = String(item.nama || "").toLowerCase();
+                const nisn = String(item.nisn || "").toLowerCase();
+                if ((k === qLow || (nisn !== "-" && nisn === qLow) || n === qLow) && !seenCodes.has(item.kodeRapor || item.idHasil)) {
+                    hasilSiswaList.push(item);
+                }
+            });
+
+            if (hasilSiswaList.length === 0) {
+                st.innerHTML = "<span style='color:#dc2626'>❌ Rapor tidak ditemukan. Pastikan ejaan <b>Kode Rapor</b>, <b>NISN</b>, atau <b>Nama Lengkap</b> sama persis dengan saat login ujian ya!</span>";
+                return;
+            }
+
+            st.innerHTML = `<span style="color:#16a34a; font-weight:700;">✅ Ditemukan ${hasilSiswaList.length} rapor analisis milikmu!</span>`;
+            let html = `<table class="data-table"><thead><tr>
+                <th>Kode Rapor</th><th>Waktu</th><th>Nama</th><th>Mata Pelajaran</th><th>Nilai</th><th>Aksi</th>
+            </tr></thead><tbody>`;
+            hasilSiswaList.forEach((h, i) => {
+                html += `<tr>
+                    <td><b>${h.kodeRapor || h.idHasil || "-"}</b></td>
+                    <td>${h.waktuSelesai}</td>
+                    <td><b>${h.nama}</b><br><small style="color:#64748b">${h.kelas}</small></td>
+                    <td>${h.mapel}</td>
+                    <td><b style="font-size:15px; color:#1d4ed8;">${h.skor}</b></td>
+                    <td><button class="btn-nav btn-next" style="padding:6px 10px; font-size:12px;" onclick="tampilkanDetailRapor(hasilSiswaList[${i}])">🔍 Buka Rapor Lengkap</button></td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            box.innerHTML = html;
+
+            // Jika cuma ketemu 1 rapor, langsung buka otomatis agar mudah bagi siswa SD!
+            if (hasilSiswaList.length === 1) {
+                tampilkanDetailRapor(hasilSiswaList[0]);
+            }
+        }
+
+        // TAB 2: PANEL REKAP KELAS KHUSUS GURU (PIN PROTECTED)
+        async function bukaRekapGuru() {
+            const pin = document.getElementById("inputPinGuru").value.trim();
+            const errEl = document.getElementById("pinGuruErr");
+            if (pin !== CONFIG_UJIAN.pinOperator) {
+                errEl.innerText = "❌ PIN Guru salah! Silakan periksa kembali PIN Guru.";
+                return;
+            }
+            errEl.innerText = "";
+            pinGuruAktif = pin;
+            document.getElementById("guruPinCard").classList.add("hidden");
+            document.getElementById("guruPanelCard").classList.remove("hidden");
+            muatDataGuru();
+        }
+
+        function kunciKembaliGuru() {
+            pinGuruAktif = "";
+            document.getElementById("inputPinGuru").value = "";
+            document.getElementById("guruPanelCard").classList.add("hidden");
+            document.getElementById("guruPinCard").classList.remove("hidden");
+            document.getElementById("detailRaporArea").classList.add("hidden");
+        }
+
+        async function muatDataGuru() {
+            const st = document.getElementById("guruStatus");
+            const box = document.getElementById("tabelGuruContainer");
+            rekapGuruList = [];
+            const seen = new Set();
+
+            if (CONFIG_UJIAN.gasWebAppUrl && CONFIG_UJIAN.gasWebAppUrl.startsWith("http")) {
+                st.innerText = "⏳ Mengambil rekap seluruh kelas dari Google Sheets...";
+                try {
+                    const res = await fetch(`${CONFIG_UJIAN.gasWebAppUrl}?mode=guru&pin=${encodeURIComponent(pinGuruAktif)}`);
+                    const json = await res.json();
+                    if (json.status === "unauthorized") {
+                        st.innerHTML = "<span style='color:#dc2626'>❌ PIN di Apps Script tidak cocok dengan PIN di js/config.js.</span>";
+                        return;
+                    }
+                    if (json.status === "ok" && Array.isArray(json.data)) {
+                        json.data.forEach(r => {
+                            const obj = bangunRaporDariCloud(r);
+                            seen.add(obj.kodeRapor);
+                            rekapGuruList.push(obj);
+                        });
+                    }
+                } catch (e) {
+                    st.innerHTML = "<span style='color:#dc2626'>⚠️ Gagal menghubungi Google Sheets. Menampilkan data lokal perangkat ini.</span>";
+                }
+            }
+
+            // Gabungkan dengan data lokal perangkat ini
+            const lokal = JSON.parse(localStorage.getItem("tka_riwayat_nilai_v2") || "[]");
+            lokal.forEach(item => {
+                const k = item.kodeRapor || item.idHasil;
+                if (!seen.has(k)) rekapGuruList.push(item);
+            });
+
+            if (rekapGuruList.length === 0) {
+                st.innerText = "Belum ada data peserta yang masuk.";
+                box.innerHTML = "";
+                return;
+            }
+
+            st.innerHTML = `<span style="color:#16a34a; font-weight:700;">✅ Menampilkan ${rekapGuruList.length} hasil ujian peserta!</span>`;
+            let html = `<table class="data-table"><thead><tr>
+                <th>Kode</th><th>Waktu</th><th>Nama & NISN</th><th>Kelas</th><th>Mapel</th><th>Nilai</th><th>Benar</th><th>Aksi</th>
+            </tr></thead><tbody>`;
+            rekapGuruList.forEach((r, idx) => {
+                const benarTxt = r.totalSoal ? `${r.benar}/${r.totalSoal}` : r.benar;
+                html += `<tr>
+                    <td><b>${r.kodeRapor || r.idHasil || "-"}</b></td>
+                    <td><small>${r.waktuSelesai}</small></td>
+                    <td><b>${r.nama}</b><br><small style="color:#64748b">${r.nisn || '-'}</small></td>
+                    <td>${r.kelas}</td>
+                    <td>${r.mapel}</td>
+                    <td><b style="color:#1d4ed8; font-size:15px;">${r.skor}</b></td>
+                    <td>${benarTxt}</td>
+                    <td><button class="btn-nav btn-next" style="padding:5px 10px; font-size:12px;" onclick="tampilkanDetailRapor(rekapGuruList[${idx}])">🔍 Rapor</button></td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            box.innerHTML = html;
+        }
+
+        // TAMPILKAN RAPOR ANALISIS LENGKAP RAMAH ANAK SD
+        function tampilkanDetailRapor(h) {
+            if (!h) return;
+            const benarTxt = h.totalSoal ? `Benar ${h.benar} dari ${h.totalSoal} soal` : `Benar: ${h.benar}`;
+
+            let katHTML = "";
+            if (Array.isArray(h.kategori) && h.kategori.length > 0) {
+                katHTML = `<div class="kat-box"><h4 style="margin-bottom:10px; color:#1e3a8a;">📊 Peta Kemampuan per Materi</h4>`;
+                h.kategori.forEach(k => {
+                    const warna = k.persen >= 75 ? "#16a34a" : (k.persen >= 50 ? "#f59e0b" : "#dc2626");
+                    const komen = k.persen >= 75 ? "Hebat, sudah mantap! 👍" : (k.persen >= 50 ? "Lumayan, sedikit latihan lagi! 💪" : "Yuk pelajari lagi pelan-pelan! 📖");
+                    katHTML += `
+                        <div class="kat-row">
+                            <div class="kat-header"><span>${k.nama}</span><span style="color:${warna}">${k.persen}% (${k.benar}/${k.total} benar)</span></div>
+                            <div class="progress-bg"><div class="progress-fill" style="width:${k.persen}%; background:${warna};"></div></div>
+                            <div class="kat-note">${komen}</div>
+                        </div>`;
+                });
+                katHTML += `</div>`;
+            }
+
+            let pembHTML = "";
+            if (Array.isArray(h.detailSoal) && h.detailSoal.length > 0) {
+                pembHTML = `<h3 style="color:#1e3a8a; margin:16px 0 10px;">📝 Pembahasan Mudah Setiap Soal (${h.detailSoal.length} Soal)</h3>`;
+                h.detailSoal.forEach(d => {
+                    const cls = d.benar ? "benar" : "salah";
+                    const lbl = d.benar ? "✅ Jawabanmu Benar!" : "❌ Perlu Belajar Lagi";
+                    pembHTML += `
+                        <div class="pembahasan-item ${cls}">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px; gap:8px; flex-wrap:wrap;">
+                                <b>No. ${d.no} (${d.kategori})</b>
+                                <span class="badge-status ${cls}">${lbl}</span>
+                            </div>
+                            <div style="font-size:13px; margin-bottom:4px;">${d.pertanyaan}</div>
+                            <div style="font-size:12px;"><b>Jawabanmu:</b> ${d.jawabanSiswa}</div>
+                            ${!d.benar ? `<div style="font-size:12px; color:#15803d;"><b>Jawaban yang Benar:</b> ${d.kunciBenar}</div>` : ""}
+                            <div style="font-size:13px; background:#f8fafc; padding:8px; border-radius:6px; margin-top:6px;">💡 <b>Penjelasan Mudah:</b> ${d.pembahasanSD}</div>
+                        </div>`;
+                });
+            } else {
+                pembHTML = `<p style="font-size:13px; color:#64748b; margin-top:10px;"><i>Detail pembahasan per nomor tidak tersedia untuk data versi lama.</i></p>`;
+            }
+
+            document.getElementById("isiDetailRapor").innerHTML = `
+                <div class="rapor-banner">
+                    <div class="rapor-stars">${h.bintang || "⭐⭐⭐"}</div>
+                    <h2>${h.gelar || "Hasil Simulasi TKA"}</h2>
+                    <div style="font-size:13px; opacity:0.92; margin:4px 0 8px;">${h.nama} • ${h.kelas} • ${h.mapel}</div>
+                    <div class="rapor-nilai-big">${h.skor}</div>
+                    <div style="font-size:13px; font-weight:600;">${benarTxt}</div>
+                    <div class="kode-rapor-pill">🔑 Kode Rapor: ${h.kodeRapor || h.idHasil || "-"}</div>
+                    <div class="rapor-pesan-sd">${h.pesanUtama || ""}</div>
+                </div>
+                ${katHTML}
+                <div class="saran-sd-box">${h.saranSD || ""}</div>
+                ${pembHTML}
+            `;
+            const area = document.getElementById("detailRaporArea");
+            area.classList.remove("hidden");
+            area.scrollIntoView({ behavior: "smooth" });
+        }
+
+        function exportCSV() {
+            if (rekapGuruList.length === 0) { alert("Belum ada data untuk diunduh!"); return; }
+            let csv = "Kode Rapor,Waktu,Nama,NISN,Kelas,Mapel,Nilai,Benar,Saran Analisis\n";
+            rekapGuruList.forEach(r => {
+                const waktu = String(r.waktuSelesai || "").replace(/,/g, " ");
+                const benar = r.totalSoal ? `${r.benar}/${r.totalSoal}` : r.benar;
+                const saran = String(r.saranSD || "").replace(/<[^>]+>/g, " ").replace(/,/g, ";").replace(/\n/g, " ");
+                csv += `"${r.kodeRapor || '-'}","${waktu}","${r.nama}","${r.nisn || '-'}","${r.kelas}","${r.mapel}","${r.skor}","${benar}","${saran}"\n`;
+            });
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Rekap_Nilai_Analisis_TKA_SD_2026.csv";
+            a.click();
+        }
+    </script>
+</body>
+</html>
